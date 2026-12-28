@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>论文名 · 双栏批注</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy-2: #143056;
+      --paper: #f6f1e7;
+      --paper-2: #efe8da;
+      --ink: #1c1917;
+      --muted: #5c564e;
+      --line: #d9d0c1;
+      --zh-bg: #f0ece2;
+      --zh-bar: #b7aa96;
+      --thesis: #f3de6b;
+      --concept: #f0b4b4;
+      --evidence: #b7d4f5;
+      --concede: #b7dfc0;
+      --method: #d4b8ea;
+      --card: #fffdf8;
+      --shadow: 0 1px 0 rgba(11, 31, 58, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "IBM Plex Sans", "PingFang SC", "Noto Sans SC", sans-serif;
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #f4efe6;
+      padding: 18px 28px 16px;
+    }
+    .topbar h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .course {
+      margin: 0 0 12px;
+      color: #c9d4e5;
+      font-size: 0.9rem;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch.thesis { background: var(--thesis); }
+    .swatch.concept { background: var(--concept); }
+    .swatch.evidence { background: var(--evidence); }
+    .swatch.concede { background: var(--concede); }
+    .swatch.method { background: var(--method); }
+
+    .secnav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 28px;
+      background: rgba(246, 241, 231, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .secnav a {
+      flex: 0 0 auto;
+      color: var(--navy);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fffdf8;
+    }
+    .secnav a:hover { border-color: var(--navy); }
+
+    main { padding: 22px 28px 48px; max-width: 1280px; margin: 0 auto; }
+
+    section { margin: 0 0 36px; }
+    section h2 {
+      margin: 0 0 16px;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: 1.15rem;
+      color: var(--navy);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      gap: 18px;
+      margin: 0 0 18px;
+      align-items: start;
+    }
+
+    .left {
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px 14px;
+      box-shadow: var(--shadow);
+    }
+    .en {
+      margin: 0;
+      font-family: Lora, "Songti SC", serif;
+      font-size: 1.02rem;
+      line-height: 1.75;
+    }
+    .sep {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 12px 0;
+    }
+    .zh {
+      margin: 0;
+      background: var(--zh-bg);
+      border-left: 3px solid var(--zh-bar);
+      padding: 10px 12px;
+      color: #2a261f;
+      font-size: 0.98rem;
+    }
+
+    mark { padding: 0 0.12em; border-radius: 2px; color: inherit; }
+    mark.hl-thesis { background: var(--thesis); }
+    mark.hl-concept { background: var(--concept); }
+    mark.hl-evidence { background: var(--evidence); }
+    mark.hl-concede { background: var(--concede); }
+    mark.hl-method { background: var(--method); }
+
+    .note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--navy-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .note.thesis { border-left-color: #c9a227; background: #fff9e4; }
+    .note.concept { border-left-color: #c45c5c; background: #fdf1f1; }
+    .note.evidence { border-left-color: #3d78b5; background: #eef5fc; }
+    .note.concede { border-left-color: #3d8a55; background: #eef8f1; }
+    .note.method { border-left-color: #7a4ea3; background: #f6f0fb; }
+    .note h3 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .note p { margin: 0 0 8px; font-size: 0.92rem; }
+    .note p:last-child { margin: 0; }
+    .note strong { color: var(--navy); font-weight: 600; }
+
+    .overview {
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .overview h2 { margin-top: 0; }
+    .spine {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+    .spine li { margin: 0 0 8px; }
+    .claim, .strength, .weakness {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .claim { background: #fff6cc; }
+    .strength { background: #e7f5ec; }
+    .weakness { background: #fdeeee; }
+
+    figure {
+      margin: 0 0 18px;
+      padding: 12px;
+      background: #fffdf8;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    figure img { max-width: 100%; height: auto; display: block; }
+    figcaption { margin-top: 8px; color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 860px) {
+      .topbar, .secnav, main { padding-left: 16px; padding-right: 16px; }
+      .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>论文名</h1>
+    <p class="course">课程信息</p>
+    <div class="legend" aria-label="分析维度图例">
+      <span><i class="swatch thesis"></i>黄色 = 核心论点/thesis</span>
+      <span><i class="swatch concept"></i>红色 = 关键概念/术语</span>
+      <span><i class="swatch evidence"></i>蓝色 = 实证证据/数据</span>
+      <span><i class="swatch concede"></i>绿色 = 让步/反驳处理</span>
+      <span><i class="swatch method"></i>紫色 = 方法论说明</span>
+    </div>
+  </header>
+
+  <nav class="secnav" aria-label="章节导航">
+    <a href="#abstract">Abstract</a>
+    <a href="#introduction">Introduction</a>
+    <a href="#overview">论证总览</a>
+  </nav>
+
+  <main>
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <article class="pair">
+        <div class="left">
+          <p class="en">English paragraph with <mark class="hl-thesis">thesis highlight</mark> and <mark class="hl-concept">key term</mark>.</p>
+          <hr class="sep" />
+          <p class="zh">中文意译，不加高亮。</p>
+        </div>
+        <aside class="note thesis">
+          <h3>批注</h3>
+          <p><strong>段落功能：</strong>……</p>
+          <p><strong>逻辑角色：</strong>……</p>
+          <p><strong>技巧或漏洞：</strong>……</p>
+        </aside>
+      </article>
+    </section>
+
+    <section id="introduction">
+      <h2>Introduction</h2>
+      <!-- 按同样的 .pair 结构逐段展开 -->
+    </section>
+
+    <section id="overview" class="overview">
+      <h2>论证结构总览</h2>
+      <ol class="spine">
+        <li><strong>问题：</strong>……</li>
+        <li><strong>论点：</strong>……</li>
+        <li><strong>证据：</strong>……</li>
+        <li><strong>反驳：</strong>……</li>
+        <li><strong>结论：</strong>……</li>
+      </ol>
+      <p class="claim"><strong>核心主张：</strong>一句话版本。</p>
+      <p class="strength"><strong>论证最强处：</strong>……</p>
+      <p class="weakness"><strong>论证最弱处：</strong>……</p>
+    </section>
+  </main>
+</body>
+</html>
